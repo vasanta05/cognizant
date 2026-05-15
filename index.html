@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rock Paper Scissors</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #0a0a0a;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .main {
+            width: 480px;
+            border: 2px solid white;
+            padding: 30px;
+            border-radius: 6px;
+        }
+
+        .title {
+            font-size: 26px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 28px;
+            text-transform: uppercase;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .choice-btn {
+            flex: 1;
+            height: 80px;
+            background: black;
+            color: white;
+            border: 2px solid white;
+            border-radius: 4px;
+            font-size: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .choice-btn:hover {
+            background: white;
+            color: black;
+        }
+
+        .choice-btn.selected {
+            background: white;
+            color: black;
+        }
+
+        .result-area {
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 18px;
+            margin-bottom: 24px;
+            min-height: 90px;
+            display: none;
+        }
+
+        .battle-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            color: #aaa;
+        }
+
+        .battle-choice {
+            text-align: center;
+        }
+
+        .battle-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .battle-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            letter-spacing: 2px;
+        }
+
+        .battle-vs {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .result-text {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .result-text.win  { color: #4cff91; }
+        .result-text.lose { color: #ff4c4c; }
+        .result-text.tie  { color: #ffc04c; }
+
+        .score-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .score-card {
+            flex: 1;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 11px;
+            color: #666;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .score-num {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .score-num.wins  { color: #4cff91; }
+        .score-num.loses { color: #ff4c4c; }
+        .score-num.ties  { color: #ffc04c; }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 11px 0;
+            background: white;
+            color: black;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .action-btn:hover { opacity: 0.85; }
+
+        .action-btn.stop {
+            background: black;
+            color: white;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main">
+    <p class="title">Rock Paper Scissors</p>
+
+    <div class="btn-row">
+        <button class="choice-btn" id="btn-rock"     onclick="play('Rock')">Rock</button>
+        <button class="choice-btn" id="btn-paper"    onclick="play('Paper')">Paper</button>
+        <button class="choice-btn" id="btn-scissors" onclick="play('Scissors')">Scissors</button>
+    </div>
+
+    <div class="result-area" id="result-area">
+        <div class="battle-row">
+            <div class="battle-choice">
+                <div class="battle-label">You</div>
+                <div class="battle-name" id="player-name"></div>
+            </div>
+            <div class="battle-vs">vs</div>
+            <div class="battle-choice">
+                <div class="battle-label">Computer</div>
+                <div class="battle-name" id="computer-name"></div>
+            </div>
+        </div>
+        <p class="result-text" id="result-text"></p>
+    </div>
+
+    <div class="score-row">
+        <div class="score-card">
+            <div class="score-label">Wins</div>
+            <div class="score-num wins" id="s-won">0</div>
+        </div>
+        <div class="score-card">
+            <div class="score-label">Ties</div>
+            <div class="score-num ties" id="s-tie">0</div>
+        </div>
+        <div class="score-card">
+            <div class="score-label">Loses</div>
+            <div class="score-num loses" id="s-lose">0</div>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <button class="action-btn" onclick="resetScore()">Reset Score</button>
+        <button class="action-btn" id="auto-btn" onclick="toggleAuto()">AutoPlay</button>
+    </div>
+</div>
+
+<script>
+    const choices = ['Rock', 'Paper', 'Scissors'];
+    let score = { won: 0, lose: 0, tie: 0 };
+    let autoInterval = null;
+
+    function randChoice() {
+        return choices[Math.floor(Math.random() * 3)];
+    }
+
+    function getResult(p, c) {
+        if (p === c) return 'tie';
+        if ((p==='Rock'&&c==='Scissors') || (p==='Paper'&&c==='Rock') || (p==='Scissors'&&c==='Paper')) return 'win';
+        return 'lose';
+    }
+
+    function play(playerChoice) {
+        const comp = randChoice();
+        const outcome = getResult(playerChoice, comp);
+
+        document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+        document.getElementById('btn-' + playerChoice.toLowerCase()).classList.add('selected');
+
+        document.getElementById('player-name').textContent = playerChoice;
+        document.getElementById('computer-name').textContent = comp;
+
+        const rt = document.getElementById('result-text');
+        if (outcome === 'win')       { score.won++;  rt.textContent = 'You Won!';    rt.className = 'result-text win';  }
+        else if (outcome === 'lose') { score.lose++; rt.textContent = 'You Lost!';   rt.className = 'result-text lose'; }
+        else                         { score.tie++;  rt.textContent = "It's a Tie";  rt.className = 'result-text tie';  }
+
+        document.getElementById('result-area').style.display = '';
+        updateScores();
+    }
+
+    function updateScores() {
+        document.getElementById('s-won').textContent  = score.won;
+        document.getElementById('s-lose').textContent = score.lose;
+        document.getElementById('s-tie').textContent  = score.tie;
+    }
+
+    function resetScore() {
+        score = { won: 0, lose: 0, tie: 0 };
+        updateScores();
+        document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+        document.getElementById('result-area').style.display = 'none';
+    }
+
+    function toggleAuto() {
+        const btn = document.getElementById('auto-btn');
+        if (autoInterval) {
+            clearInterval(autoInterval);
+            autoInterval = null;
+            btn.textContent = 'AutoPlay';
+            btn.classList.remove('stop');
+        } else {
+            btn.textContent = 'Stop';
+            btn.classList.add('stop');
+            autoInterval = setInterval(() => play(randChoice()), 1000);
+        }
+    }
+</script>
+
+</body>
+</html>
